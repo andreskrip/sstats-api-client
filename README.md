@@ -7,7 +7,7 @@
 
 A Laravel package for the [SStats.net Football API](https://sstats.net/api) — match data, pre-match and live odds, statistics, profits, and Glicko-2 ratings.
 
-The API is **free to use** with rate limiting: 300 req/min shared (no key) or 30 req/min per IP. A personal API key raises those limits.
+The API is **free to use** with rate limiting: 300 req/min shared or 30 req/min per IP without key, 150 req/min with a personal API key.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ return [
 ];
 ```
 
-The API key is optional — omit it to use the shared rate limit.
+The API key is optional — omit it to use the public rate limit. When provided, it is sent as an `Authorization: ApiKey <key>` header on every request.
 
 ## Usage
 
@@ -276,8 +276,8 @@ Sstats::ls()->leagues(['name' => 'Premier']);
 // Seasons for a league
 Sstats::ls()->seasons(['leagueId' => 1]);
 
-// Detailed game info
-Sstats::ls()->gameInfo(12345);
+// Detailed game info (string ID from Ls/List response)
+Sstats::ls()->gameInfo('E9CvZaQE');
 ```
 
 ---
@@ -302,14 +302,14 @@ Sstats::pari()->matches([
     'limit'       => 50,
 ]);
 
-// Single match
+// Single match (eventId from matchInfo.eventId in Pari/matches)
 Sstats::pari()->match(777);
 
 // Odds change history
 Sstats::pari()->oddsHistory(eventId: 777, params: ['oddsType' => '1x2']);
 
-// Match events (goals, cards)
-Sstats::pari()->events(555);
+// Match events (goals, cards) — same eventId
+Sstats::pari()->events(777);
 
 // Teams
 Sstats::pari()->teams(['countryId' => 1]);

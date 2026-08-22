@@ -70,15 +70,6 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertRequestPath('/Games/query');
     }
 
-    public function test_query_sends_timezone_in_body(): void
-    {
-        $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
-        $resource->query(['condition' => 'LeagueId = 9 AND Year = 2024', 'timezone' => 3]);
-
-        $this->assertRequestMethod('POST');
-        $this->assertRequestPath('/Games/query');
-    }
-
     public function test_last_games_stats_includes_game_id(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));

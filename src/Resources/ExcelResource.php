@@ -4,27 +4,27 @@ namespace Andreskrip\SstatsApiClient\Resources;
 
 class ExcelResource extends Resource
 {
-    public function delux(?int $gameId = null, int $dayOffset = 0, int $timeZone = 3): mixed
+    public function delux(?int $gameId = null, int $dayOffset = 0, int $timeZone = 3): string
     {
-        return $this->get('/Excel/Delux', [
+        return $this->getRaw('/Excel/Delux', [
             'gameId'     => $gameId,
             'dayOffset'  => $dayOffset,
             'timeZone'   => $timeZone,
         ]);
     }
 
-    public function footballCalc(?int $gameId = null, int $dayOffset = 0, int $timeZone = 3): mixed
+    public function footballCalc(?int $gameId = null, int $dayOffset = 0, int $timeZone = 3): string
     {
-        return $this->get('/Excel/FootballCalc', [
+        return $this->getRaw('/Excel/FootballCalc', [
             'gameId'    => $gameId,
             'dayOffset' => $dayOffset,
             'timeZone'  => $timeZone,
         ]);
     }
 
-    public function results(string $ids, bool $header = false): mixed
+    public function results(string $ids, bool $header = true): string
     {
-        return $this->get('/Excel/Results', [
+        return $this->getRaw('/Excel/Results', [
             'id'     => $ids,
             'header' => $header,
         ]);

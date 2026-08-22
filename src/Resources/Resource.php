@@ -12,7 +12,14 @@ abstract class Resource
     {
         $response = $this->client->get($path, ['query' => $this->normalizeQuery($query)]);
 
-        return json_decode($response->getBody()->getContents(), true);
+        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    protected function getRaw(string $path, array $query = []): string
+    {
+        $response = $this->client->get($path, ['query' => $this->normalizeQuery($query)]);
+
+        return $response->getBody()->getContents();
     }
 
     protected function post(string $path, array $body = [], array $query = []): mixed
@@ -22,7 +29,7 @@ abstract class Resource
             'query' => $this->normalizeQuery($query),
         ]);
 
-        return json_decode($response->getBody()->getContents(), true);
+        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
     }
 
     private function normalizeQuery(array $params): array

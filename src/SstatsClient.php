@@ -20,11 +20,16 @@ class SstatsClient
 
     public function __construct(string $apiKey = '', string $baseUrl = 'https://api.sstats.net', int $timeout = 30)
     {
-        $this->http = new Client([
+        $config = [
             'base_uri' => rtrim($baseUrl, '/'),
             'timeout'  => $timeout,
-            'query'    => $apiKey !== '' ? ['apikey' => $apiKey] : [],
-        ]);
+        ];
+
+        if ($apiKey !== '') {
+            $config['headers'] = ['Authorization' => 'ApiKey ' . $apiKey];
+        }
+
+        $this->http = new Client($config);
     }
 
     public function account(): AccountResource

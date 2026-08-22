@@ -55,4 +55,15 @@ class OddsResourceTest extends ResourceTestCase
 
         $this->assertRequestPath('/Odds/live-markets');
     }
+
+    public function test_live_changes_updates_only_sends_correct_path(): void
+    {
+        $resource = new OddsResource($this->makeClient([$this->jsonResponse([])]));
+        $resource->liveChangesUpdatesOnly(123);
+
+        $this->assertRequestMethod('GET');
+        $this->assertRequestPath('/Odds/live-changes/updates-only');
+        $this->assertQueryParam('gameId', '123');
+    }
+
 }
