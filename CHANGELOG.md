@@ -5,7 +5,16 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-08-27
+
+### Changed
+- **Breaking:** the package now fully commits to being a Laravel package — the HTTP transport switched from a standalone `GuzzleHttp\Client` to Laravel's `Http` client (`Illuminate\Http\Client\PendingRequest`/`Facades\Http`); `guzzlehttp/guzzle` is no longer a direct dependency (still pulled in transitively) and `illuminate/http` is now required
+- **Breaking:** all resource methods (except `ExcelResource`, which returns raw strings) now return `Illuminate\Support\Collection` instead of `array`, extracted from the response's `data` key via `Response::collect()` — mirrors the familiar `Http::get(...)->collect('data')` pattern
+- **Breaking:** minimum supported Laravel version raised from 11 to 13
+- A response with `status === 'error'` now throws `Andreskrip\SstatsApiClient\Exceptions\SstatsApiException` (carrying the API's `message`) instead of silently returning an empty/partial result, checked before the HTTP-level `throw()` so a 4xx/5xx error body still surfaces the API's message
+- HTTP-level errors (4xx/5xx) now throw via `Response::throw()` instead of being silently returned
+- JSON decoding again uses `JSON_THROW_ON_ERROR` (carried over from 1.0.1); a malformed response body throws `JsonException` instead of decoding to an empty `Collection`
+- Tests now use `Http::fake()` on top of `orchestra/testbench` instead of a Guzzle `MockHandler`, matching standard Laravel package testing conventions
 
 ## [1.0.1] - 2026-08-22
 
