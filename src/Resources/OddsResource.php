@@ -2,40 +2,53 @@
 
 namespace Andreskrip\SstatsApiClient\Resources;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Collection;
+
 class OddsResource extends Resource
 {
-    public function bookmakers(): array
+    /** @throws RequestException|ConnectionException */
+    public function bookmakers(): Collection
     {
         return $this->get('/Odds/bookmakers');
     }
 
-    public function forGame(int $gameId, array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function forGame(int $gameId, array $params = []): Collection
     {
-        return $this->get("/Odds/{$gameId}", $params);
+        return $this->get("/Odds/$gameId", $params);
     }
 
-    public function liveForGame(int $gameId): array
+    /** @throws RequestException|ConnectionException */
+    public function liveForGame(int $gameId): Collection
     {
-        return $this->get("/Odds/live/{$gameId}");
+        return $this->get("/Odds/live/$gameId");
     }
 
-    // $gameId accepts one or more comma-separated game IDs (e.g. "123,456")
-    public function liveChangesUpdatesOnly(int|string $gameId): array
+    /**
+     * @param int|string $gameId one or more comma-separated game IDs (e.g. "123,456")
+     * @throws RequestException|ConnectionException
+     */
+    public function liveChangesUpdatesOnly(int|string $gameId): Collection
     {
         return $this->get('/Odds/live-changes/updates-only', ['gameId' => $gameId]);
     }
 
-    public function liveChanges(int $gameId, array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function liveChanges(int $gameId, array $params = []): Collection
     {
-        return $this->get("/Odds/live-changes/{$gameId}", $params);
+        return $this->get("/Odds/live-changes/$gameId", $params);
     }
 
-    public function prematchMarkets(): array
+    /** @throws RequestException|ConnectionException */
+    public function prematchMarkets(): Collection
     {
         return $this->get('/Odds/prematch-markets');
     }
 
-    public function liveMarkets(): array
+    /** @throws RequestException|ConnectionException */
+    public function liveMarkets(): Collection
     {
         return $this->get('/Odds/live-markets');
     }
