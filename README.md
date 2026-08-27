@@ -13,6 +13,7 @@ The API is **free to use** with rate limiting: 300 req/min shared or 30 req/min 
 
 | Package version | PHP    | Laravel |
 |-----------------|--------|---------|
+| 2.x             | ^8.3   | 12, 13  |
 | 1.x             | ^8.3   | 11, 12, 13 |
 
 ## Installation
@@ -74,6 +75,36 @@ class FootballController extends Controller
     {
         return $this->sstats->games()->list(['Today' => true, 'Limit' => 20]);
     }
+}
+```
+
+### Return Values
+
+Every resource method (except `ExcelResource`, which returns a raw CSV/text `string`) returns an `Illuminate\Support\Collection` built from the response's `data` key, so you can chain the usual collection methods:
+
+```php
+$leagueNames = Sstats::leagues()->all()
+    ->sortBy('name')
+    ->pluck('name');
+```
+
+### Error Handling
+
+- A response with `status: "error"` throws `Andreskrip\SstatsApiClient\Exceptions\SstatsApiException`, carrying the API's `message`.
+- HTTP-level failures (4xx/5xx) throw `Illuminate\Http\Client\RequestException`.
+- Network-level failures (timeouts, DNS, connection refused) throw `Illuminate\Http\Client\ConnectionException`.
+
+```php
+use Andreskrip\SstatsApiClient\Exceptions\SstatsApiException;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+
+try {
+    $glicko = Sstats::games()->glicko(12345);
+} catch (SstatsApiException $e) {
+    // e.g. "Not enough history for Glicko analytics"
+} catch (RequestException|ConnectionException $e) {
+    // HTTP or network failure
 }
 ```
 
