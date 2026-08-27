@@ -4,16 +4,12 @@ namespace Andreskrip\SstatsApiClient\Tests\Resources;
 
 use Andreskrip\SstatsApiClient\Resources\GamesResource;
 use Andreskrip\SstatsApiClient\Tests\ResourceTestCase;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 
 class GamesResourceTest extends ResourceTestCase
 {
-    private function resource(): GamesResource
-    {
-        return new GamesResource($this->makeClient([
-            $this->jsonResponse(['data' => []]),
-        ]));
-    }
-
+    /** @throws RequestException|ConnectionException */
     public function test_list_sends_get_with_params(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse(['data' => []])]));
@@ -25,18 +21,20 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertQueryParam('Limit', '10');
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_find_sends_get_to_correct_path(): void
     {
-        $payload  = ['id' => 123];
-        $resource = new GamesResource($this->makeClient([$this->jsonResponse($payload)]));
+        $payload = ['id' => 123];
+        $resource = new GamesResource($this->makeClient([$this->jsonResponse(['data' => $payload])]));
 
         $result = $resource->find(123);
 
         $this->assertRequestMethod('GET');
         $this->assertRequestPath('/Games/123');
-        $this->assertSame($payload, $result);
+        $this->assertSame($payload, $result->all());
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_find_accepts_flashscore_string_id(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
@@ -45,6 +43,7 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertRequestPath('/Games/vyHkOT87');
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_glicko_sends_get_to_correct_path(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
@@ -53,6 +52,7 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertRequestPath('/Games/glicko/456');
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_glicko_accepts_flashscore_string_id(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
@@ -61,6 +61,7 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertRequestPath('/Games/glicko/vyHkOT87');
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_query_sends_post_with_body(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
@@ -70,6 +71,7 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertRequestPath('/Games/query');
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_last_games_stats_includes_game_id(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
@@ -80,6 +82,7 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertQueryParam('limit', '5');
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_profits_includes_game_id(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
@@ -89,6 +92,7 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertQueryParam('gameId', '321');
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_injuries_includes_game_id(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
@@ -98,6 +102,7 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertQueryParam('gameId', '111');
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_season_table_sends_params(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
@@ -107,6 +112,7 @@ class GamesResourceTest extends ResourceTestCase
         $this->assertQueryParam('league', 'EPL');
     }
 
+    /** @throws RequestException|ConnectionException */
     public function test_text_summary_includes_id(): void
     {
         $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
