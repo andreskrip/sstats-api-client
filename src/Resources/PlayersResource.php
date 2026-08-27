@@ -2,25 +2,33 @@
 
 namespace Andreskrip\SstatsApiClient\Resources;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Collection;
+
 class PlayersResource extends Resource
 {
-    public function find(string $name): array
+    /** @throws RequestException|ConnectionException */
+    public function find(string $name): Collection
     {
         return $this->get('/Players/find', ['name' => $name]);
     }
 
-    public function show(int $id): array
+    /** @throws RequestException|ConnectionException */
+    public function show(int $id): Collection
     {
-        return $this->get("/Players/{$id}");
+        return $this->get("/Players/$id");
     }
 
-    public function list(array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function list(array $params = []): Collection
     {
         return $this->get('/Players/list', $params);
     }
 
-    public function events(int $id, array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function events(int $id, array $params = []): Collection
     {
-        return $this->get("/Players/{$id}/events", $params);
+        return $this->get("/Players/$id/events", $params);
     }
 }

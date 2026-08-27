@@ -2,34 +2,49 @@
 
 namespace Andreskrip\SstatsApiClient\Resources;
 
-use GuzzleHttp\Client;
+use Andreskrip\SstatsApiClient\Exceptions\SstatsApiException;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Collection;
 
 abstract class Resource
 {
-    public function __construct(protected Client $client) {}
-
-    protected function get(string $path, array $query = []): mixed
+    public function __construct(protected PendingRequest $client)
     {
-        $response = $this->client->get($path, ['query' => $this->normalizeQuery($query)]);
-
-        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
     }
 
+    /** @throws RequestException|ConnectionException */
+    protected function get(string $path, array $query = [], string $key = 'data'): Collection
+    {
+        $response = $this->client->get($path, $this->normalizeQuery($query));
+
+        return $this->toCollection($response, $key);
+    }
+
+    /** @throws RequestException|ConnectionException */
     protected function getRaw(string $path, array $query = []): string
     {
-        $response = $this->client->get($path, ['query' => $this->normalizeQuery($query)]);
-
-        return $response->getBody()->getContents();
+        return $this->client->get($path, $this->normalizeQuery($query))->throw()->body();
     }
 
-    protected function post(string $path, array $body = [], array $query = []): mixed
+    /** @throws RequestException|ConnectionException */
+    protected function post(string $path, array $body = [], string $key = 'data'): Collection
     {
-        $response = $this->client->post($path, [
-            'json'  => $body,
-            'query' => $this->normalizeQuery($query),
-        ]);
+        $response = $this->client->post($path, $body);
 
-        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+        return $this->toCollection($response, $key);
+    }
+
+    /** @throws RequestException */
+    private function toCollection(Response $response, string $key): Collection
+    {
+        if ($response->json(key: 'status', flags: JSON_THROW_ON_ERROR) === 'error') {
+            throw new SstatsApiException($response->json('message') ?? 'SStats API returned an error response.');
+        }
+
+        return $response->throw()->collect(key: $key, flags: JSON_THROW_ON_ERROR);
     }
 
     private function normalizeQuery(array $params): array

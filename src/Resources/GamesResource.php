@@ -2,54 +2,72 @@
 
 namespace Andreskrip\SstatsApiClient\Resources;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Collection;
+
 class GamesResource extends Resource
 {
-    public function list(array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function list(array $params = []): Collection
     {
         return $this->get('/Games/list', $params);
     }
 
-    // $id accepts numeric sstats ID (int) or Flashscore string ID (e.g. "vyHkOT87")
-    public function find(int|string $id): array
+
+    /**
+     * @param int|string $id numeric sstats ID or Flashscore string ID (e.g. "vyHkOT87")
+     * @throws RequestException|ConnectionException
+     */
+    public function find(int|string $id): Collection
     {
-        return $this->get("/Games/{$id}");
+        return $this->get("/Games/$id");
     }
 
-    // $id accepts numeric sstats ID (int) or Flashscore string ID (e.g. "vyHkOT87")
-    public function glicko(int|string $id): array
+    /**
+     * @param int|string $id numeric sstats ID or Flashscore string ID (e.g. "vyHkOT87")
+     * @throws RequestException|ConnectionException
+     */
+    public function glicko(int|string $id): Collection
     {
-        return $this->get("/Games/glicko/{$id}");
+        return $this->get("/Games/glicko/$id");
     }
 
     /**
      * @param array{condition: string, fields?: string[], format?: string, timezone?: int, order?: string, offset?: int, limit?: int} $body
+     * @throws ConnectionException|RequestException
      */
-    public function query(array $body): array
+    public function query(array $body): Collection
     {
         return $this->post('/Games/query', $body);
     }
 
-    public function seasonTable(array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function seasonTable(array $params = []): Collection
     {
         return $this->get('/Games/season-table', $params);
     }
 
-    public function lastGamesStats(int $gameId, array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function lastGamesStats(int $gameId, array $params = []): Collection
     {
         return $this->get('/Games/last-games-stats', array_merge(['gameId' => $gameId], $params));
     }
 
-    public function textSummary(int $id, array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function textSummary(int $id, array $params = []): Collection
     {
         return $this->get('/Games/text-summary', array_merge(['id' => $id], $params));
     }
 
-    public function profits(int $gameId, array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function profits(int $gameId, array $params = []): Collection
     {
         return $this->get('/Games/profits', array_merge(['gameId' => $gameId], $params));
     }
 
-    public function injuries(int $gameId): array
+    /** @throws RequestException|ConnectionException */
+    public function injuries(int $gameId): Collection
     {
         return $this->get('/Games/injuries', ['gameId' => $gameId]);
     }

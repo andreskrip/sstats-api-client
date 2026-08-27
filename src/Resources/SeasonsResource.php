@@ -2,9 +2,14 @@
 
 namespace Andreskrip\SstatsApiClient\Resources;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Collection;
+
 class SeasonsResource extends Resource
 {
-    public function standings(array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function standings(array $params = []): Collection
     {
         return $this->get('/Seasons/standings', $params);
     }

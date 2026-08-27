@@ -2,54 +2,68 @@
 
 namespace Andreskrip\SstatsApiClient\Resources;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Collection;
+
 class PariResource extends Resource
 {
-    public function countries(): array
+    /** @throws RequestException|ConnectionException */
+    public function countries(): Collection
     {
         return $this->get('/Pari/countries');
     }
 
-    public function leagues(array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function leagues(array $params = []): Collection
     {
         return $this->get('/Pari/leagues', $params);
     }
 
-    public function league(int $id): array
+    /** @throws RequestException|ConnectionException */
+    public function league(int $id): Collection
     {
-        return $this->get("/Pari/league/{$id}");
+        return $this->get("/Pari/league/$id");
     }
 
-    public function matches(array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function matches(array $params = []): Collection
     {
         return $this->get('/Pari/matches', $params);
     }
 
-    public function match(int $eventId): array
+    /** @throws RequestException|ConnectionException */
+    public function match(int $eventId): Collection
     {
-        return $this->get("/Pari/match/{$eventId}");
+        return $this->get("/Pari/match/$eventId");
     }
 
-    public function oddsHistory(int $eventId, array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function oddsHistory(int $eventId, array $params = []): Collection
     {
-        return $this->get("/Pari/odds/history/{$eventId}", $params);
+        return $this->get("/Pari/odds/history/$eventId", $params);
     }
 
-    public function events(int $matchId): array
+    /** @throws RequestException|ConnectionException */
+    public function events(int $matchId): Collection
     {
-        return $this->get("/Pari/events/{$matchId}");
+        return $this->get("/Pari/events/$matchId");
     }
 
-    public function teams(array $params = []): array
+    /** @throws RequestException|ConnectionException */
+    public function teams(array $params = []): Collection
     {
         return $this->get('/Pari/teams', $params);
     }
 
-    public function oddsMarketTypes(): array
+    /** @throws RequestException|ConnectionException */
+    public function oddsMarketTypes(): Collection
     {
         return $this->get('/Pari/odds/market-types');
     }
 
-    public function eventTypes(): array
+    /** @throws RequestException|ConnectionException */
+    public function eventTypes(): Collection
     {
         return $this->get('/Pari/events/types');
     }

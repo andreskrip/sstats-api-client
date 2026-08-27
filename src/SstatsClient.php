@@ -12,24 +12,20 @@ use Andreskrip\SstatsApiClient\Resources\PariResource;
 use Andreskrip\SstatsApiClient\Resources\PlayersResource;
 use Andreskrip\SstatsApiClient\Resources\SeasonsResource;
 use Andreskrip\SstatsApiClient\Resources\TeamsResource;
-use GuzzleHttp\Client;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Http;
 
 class SstatsClient
 {
-    private Client $http;
+    private PendingRequest $http;
 
     public function __construct(string $apiKey = '', string $baseUrl = 'https://api.sstats.net', int $timeout = 30)
     {
-        $config = [
-            'base_uri' => rtrim($baseUrl, '/'),
-            'timeout'  => $timeout,
-        ];
-
-        if ($apiKey !== '') {
-            $config['headers'] = ['Authorization' => 'ApiKey ' . $apiKey];
-        }
-
-        $this->http = new Client($config);
+        $this->http = Http::baseUrl(rtrim($baseUrl, '/'))
+            ->timeout($timeout)
+            ->when($apiKey !== '', fn (PendingRequest $request) => $request->withHeaders([
+                'Authorization' => 'ApiKey ' . $apiKey,
+            ]));
     }
 
     public function account(): AccountResource
