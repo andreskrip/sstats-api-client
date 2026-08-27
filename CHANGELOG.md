@@ -5,6 +5,12 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-08-27
+
+### Changed
+- **Breaking:** minimum supported Laravel version raised from 12 to 13 (the `2.0.0` release incorrectly declared support for `^12.0|^13.0`; two `Illuminate\Http\Client` APIs used internally — `Response::json()`/`Response::collect()` with the `$flags` parameter, and `Request::uri()` — only exist starting with Laravel 13, so `2.0.0` actually failed on Laravel 12)
+- CI matrix narrowed to Laravel `13.*` only, matching the corrected requirement
+
 ## [2.0.0] - 2026-08-27
 
 ### Changed
