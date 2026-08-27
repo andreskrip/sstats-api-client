@@ -13,7 +13,7 @@ use Andreskrip\SstatsApiClient\Resources\PlayersResource;
 use Andreskrip\SstatsApiClient\Resources\SeasonsResource;
 use Andreskrip\SstatsApiClient\Resources\TeamsResource;
 use Andreskrip\SstatsApiClient\SstatsClient;
-use PHPUnit\Framework\TestCase;
+use Orchestra\Testbench\TestCase;
 
 class SstatsClientTest extends TestCase
 {

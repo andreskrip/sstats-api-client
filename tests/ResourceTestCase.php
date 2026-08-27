@@ -2,57 +2,54 @@
 
 namespace Andreskrip\SstatsApiClient\Tests;
 
-use GuzzleHttp\Client;
-use GuzzleHttp\Handler\MockHandler;
-use GuzzleHttp\HandlerStack;
-use GuzzleHttp\Middleware;
-use GuzzleHttp\Psr7\Response;
-use PHPUnit\Framework\TestCase;
-use Psr\Http\Message\RequestInterface;
+use Andreskrip\SstatsApiClient\SstatsServiceProvider;
+use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Orchestra\Testbench\TestCase;
 
 abstract class ResourceTestCase extends TestCase
 {
-    /** @var array<int, array{request: RequestInterface}> */
-    protected array $history = [];
-
-    protected function makeClient(array $responses): Client
+    protected function getPackageProviders($app): array
     {
-        $this->history = [];
-
-        $mock  = new MockHandler($responses);
-        $stack = HandlerStack::create($mock);
-        $stack->push(Middleware::history($this->history));
-
-        return new Client([
-            'base_uri' => 'https://api.sstats.net',
-            'handler'  => $stack,
-        ]);
+        return [SstatsServiceProvider::class];
     }
 
-    protected function jsonResponse(mixed $data, int $status = 200): Response
+    /**
+     * @param  array<int, PromiseInterface>  $responses
+     */
+    protected function makeClient(array $responses): PendingRequest
     {
-        return new Response($status, ['Content-Type' => 'application/json'], json_encode($data));
+        Http::fake(['*' => Http::sequence($responses)]);
+
+        return Http::baseUrl('https://api.sstats.net');
     }
 
-    protected function lastRequest(): RequestInterface
+    protected function jsonResponse(mixed $data, int $status = 200): PromiseInterface
     {
-        return $this->history[array_key_last($this->history)]['request'];
+        return Http::response($data, $status);
+    }
+
+    protected function lastRequest(): Request
+    {
+        return Http::recorded()->last()[0];
     }
 
     protected function assertRequestPath(string $expected): void
     {
-        $this->assertSame($expected, $this->lastRequest()->getUri()->getPath());
+        $this->assertSame($expected, '/' . ltrim($this->lastRequest()->uri()->path(), '/'));
     }
 
     protected function assertQueryParam(string $key, mixed $expected): void
     {
-        parse_str($this->lastRequest()->getUri()->getQuery(), $params);
-        $this->assertArrayHasKey($key, $params, "Query param '{$key}' missing");
+        $params = $this->lastRequest()->uri()->query()->all();
+        $this->assertArrayHasKey($key, $params, "Query param '$key' missing");
         $this->assertEquals($expected, $params[$key]);
     }
 
     protected function assertRequestMethod(string $expected): void
     {
-        $this->assertSame(strtoupper($expected), $this->lastRequest()->getMethod());
+        $this->assertSame(strtoupper($expected), $this->lastRequest()->method());
     }
 }
