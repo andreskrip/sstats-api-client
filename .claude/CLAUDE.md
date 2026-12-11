@@ -44,7 +44,7 @@ tests/
 - **`/Pari/matches`** требует хотя бы один фильтр
 - **`/Seasons/standings`** требует `leagueId` + `year` вместе, и сезон должен существовать
 - **`/Games/glicko/{id}`** — возвращает `status=error` если для матча нет Glicko-аналитики (мало истории)
-- **`/Games/text-summary`** — возвращает `status=error` если менее 5 матчей в истории команд
+- **`/Games/text-summary`** — при успехе отвечает обычным текстом (`text/plain`), не JSON; возвращает JSON `status=error` если менее 5 матчей в истории команд
 
 ## Окружение
 

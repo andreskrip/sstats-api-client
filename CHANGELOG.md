@@ -5,6 +5,14 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-12-11
+
+### Fixed
+- Connections are reused between requests (keep-alive): the client now holds one curl handler instead of opening a new TLS connection for every request, which made requests slower and through some proxies made every few connects time out
+- A request that fails at the connection level (`ConnectionException`) is retried once on a fresh connection: a kept-alive connection silently dropped by a proxy used to fail only after the full timeout. The timeout applies to each attempt, so a request that keeps failing now takes up to twice the timeout
+- `GamesResource::lastGamesStats()` returned an empty collection: the endpoint answers without the `{status, data}` envelope, so the whole body is returned now
+- `GamesResource::textSummary()` threw `JsonException` on every successful response: the endpoint answers with plain text, so the method now returns that text as a `string` instead of a `Collection`
+
 ## [2.1.0] - 2026-08-27
 
 ### Changed

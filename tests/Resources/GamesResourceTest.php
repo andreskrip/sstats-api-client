@@ -6,6 +6,7 @@ use Andreskrip\SstatsApiClient\Resources\GamesResource;
 use Andreskrip\SstatsApiClient\Tests\ResourceTestCase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Http;
 
 class GamesResourceTest extends ResourceTestCase
 {
@@ -74,9 +75,10 @@ class GamesResourceTest extends ResourceTestCase
     /** @throws RequestException|ConnectionException */
     public function test_last_games_stats_includes_game_id(): void
     {
-        $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
-        $resource->lastGamesStats(789, ['limit' => 5]);
+        $resource = new GamesResource($this->makeClient([$this->jsonResponse(['home' => ['avgScore' => 1.1], 'away' => ['avgScore' => 0.9]])]));
+        $stats = $resource->lastGamesStats(789, ['limit' => 5]);
 
+        $this->assertSame(1.1, $stats['home']['avgScore']);
         $this->assertRequestPath('/Games/last-games-stats');
         $this->assertQueryParam('gameId', '789');
         $this->assertQueryParam('limit', '5');
@@ -113,11 +115,12 @@ class GamesResourceTest extends ResourceTestCase
     }
 
     /** @throws RequestException|ConnectionException */
-    public function test_text_summary_includes_id(): void
+    public function test_text_summary_returns_plain_text(): void
     {
-        $resource = new GamesResource($this->makeClient([$this->jsonResponse([])]));
-        $resource->textSummary(555);
+        $text = "Home: Win 2.13\r\nTotal goals over 1.5: 1.62";
+        $resource = new GamesResource($this->makeClient([Http::response($text, 200, ['Content-Type' => 'text/plain'])]));
 
+        $this->assertSame($text, $resource->textSummary(555));
         $this->assertRequestPath('/Games/text-summary');
         $this->assertQueryParam('id', '555');
     }

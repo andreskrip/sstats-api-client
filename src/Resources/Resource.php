@@ -16,7 +16,7 @@ abstract class Resource
     }
 
     /** @throws RequestException|ConnectionException */
-    protected function get(string $path, array $query = [], string $key = 'data'): Collection
+    protected function get(string $path, array $query = [], ?string $key = 'data'): Collection
     {
         $response = $this->client->get($path, $this->normalizeQuery($query));
 
@@ -26,7 +26,12 @@ abstract class Resource
     /** @throws RequestException|ConnectionException */
     protected function getRaw(string $path, array $query = []): string
     {
-        return $this->client->get($path, $this->normalizeQuery($query))->throw()->body();
+        $response = $this->client->get($path, $this->normalizeQuery($query));
+
+        // Plain-text endpoints still report errors in the JSON {status, message} envelope.
+        $this->throwIfApiError($response);
+
+        return $response->throw()->body();
     }
 
     /** @throws RequestException|ConnectionException */
@@ -38,13 +43,18 @@ abstract class Resource
     }
 
     /** @throws RequestException */
-    private function toCollection(Response $response, string $key): Collection
+    private function toCollection(Response $response, ?string $key): Collection
     {
-        if ($response->json(key: 'status', flags: JSON_THROW_ON_ERROR) === 'error') {
-            throw new SstatsApiException($response->json('message') ?? 'SStats API returned an error response.');
-        }
+        $this->throwIfApiError($response, JSON_THROW_ON_ERROR);
 
         return $response->throw()->collect(key: $key, flags: JSON_THROW_ON_ERROR);
+    }
+
+    private function throwIfApiError(Response $response, ?int $flags = null): void
+    {
+        if ($response->json(key: 'status', flags: $flags) === 'error') {
+            throw new SstatsApiException($response->json('message') ?? 'SStats API returned an error response.');
+        }
     }
 
     private function normalizeQuery(array $params): array

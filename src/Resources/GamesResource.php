@@ -51,13 +51,14 @@ class GamesResource extends Resource
     /** @throws RequestException|ConnectionException */
     public function lastGamesStats(int $gameId, array $params = []): Collection
     {
-        return $this->get('/Games/last-games-stats', array_merge(['gameId' => $gameId], $params));
+        // The endpoint answers with the stats themselves, without the {status, data} envelope.
+        return $this->get('/Games/last-games-stats', array_merge(['gameId' => $gameId], $params), key: null);
     }
 
     /** @throws RequestException|ConnectionException */
-    public function textSummary(int $id, array $params = []): Collection
+    public function textSummary(int $id, array $params = []): string
     {
-        return $this->get('/Games/text-summary', array_merge(['id' => $id], $params));
+        return $this->getRaw('/Games/text-summary', array_merge(['id' => $id], $params));
     }
 
     /** @throws RequestException|ConnectionException */

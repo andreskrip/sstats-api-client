@@ -12,8 +12,11 @@ use Andreskrip\SstatsApiClient\Resources\PariResource;
 use Andreskrip\SstatsApiClient\Resources\PlayersResource;
 use Andreskrip\SstatsApiClient\Resources\SeasonsResource;
 use Andreskrip\SstatsApiClient\Resources\TeamsResource;
+use GuzzleHttp\Utils;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Throwable;
 
 class SstatsClient
 {
@@ -22,6 +25,11 @@ class SstatsClient
     public function __construct(string $apiKey = '', string $baseUrl = 'https://api.sstats.net', int $timeout = 30)
     {
         $this->http = Http::baseUrl(rtrim($baseUrl, '/'))
+            // One handler for all requests keeps the connection alive; by default every request opens a new TLS connection.
+            ->setHandler(Utils::chooseHandler())
+            // A kept-alive connection that a proxy dropped silently fails only after the timeout; one retry opens a fresh one.
+            // Laravel passes null instead of an exception for a 3xx response.
+            ->retry(2, 0, fn (?Throwable $e) => $e instanceof ConnectionException, throw: false)
             ->timeout($timeout)
             ->when($apiKey !== '', fn (PendingRequest $request) => $request->withHeaders([
                 'Authorization' => 'ApiKey ' . $apiKey,

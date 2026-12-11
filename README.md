@@ -80,7 +80,7 @@ class FootballController extends Controller
 
 ### Return Values
 
-Every resource method (except `ExcelResource`, which returns a raw CSV/text `string`) returns an `Illuminate\Support\Collection` built from the response's `data` key, so you can chain the usual collection methods:
+Every resource method (except `ExcelResource` and `games()->textSummary()`, which return a raw CSV/text `string`) returns an `Illuminate\Support\Collection` built from the response's `data` key (`games()->lastGamesStats()` uses the whole response: that endpoint has no `data` envelope), so you can chain the usual collection methods:
 
 ```php
 $leagueNames = Sstats::leagues()->all()
@@ -92,7 +92,7 @@ $leagueNames = Sstats::leagues()->all()
 
 - A response with `status: "error"` throws `Andreskrip\SstatsApiClient\Exceptions\SstatsApiException`, carrying the API's `message`.
 - HTTP-level failures (4xx/5xx) throw `Illuminate\Http\Client\RequestException`.
-- Network-level failures (timeouts, DNS, connection refused) throw `Illuminate\Http\Client\ConnectionException`.
+- Network-level failures (timeouts, DNS, connection refused) are retried once on a fresh connection, then throw `Illuminate\Http\Client\ConnectionException`. `SSTATS_TIMEOUT` applies to each attempt, so a failing request can take up to twice that long.
 
 ```php
 use Andreskrip\SstatsApiClient\Exceptions\SstatsApiException;
